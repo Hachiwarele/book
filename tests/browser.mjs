@@ -9,7 +9,8 @@ const { chromium, devices, webkit } = require(process.env.PLAYWRIGHT_PACKAGE || 
 const base = new URL(process.env.TEST_URL || 'http://127.0.0.1:3000/');
 const engine = process.env.TEST_ENGINE || 'chromium';
 const live = process.env.TEST_LIVE === '1';
-const artifacts = process.env.TEST_ARTIFACTS;
+// WebKit's screenshot driver injects an inline stylesheet that CSP blocks.
+const artifacts = engine === 'chromium' ? process.env.TEST_ARTIFACTS : undefined;
 const mobile = { ...devices['iPhone 13'], deviceScaleFactor: 1, locale: 'ja-JP' };
 delete mobile.defaultBrowserType;
 
