@@ -350,7 +350,7 @@ async function launchSelected() {
   if (preferences.sound) playPaper('open');
   try {
     if (motionEnabled(preferences)) await openBook(details, book, $('cover'), task.signal);
-    if (task.signal.aborted || currentBook()?.id !== book.id) return;
+    if (task.signal.aborted || history.state?.returnPending || currentBook()?.id !== book.id) return;
     if (!navigator.onLine) {
       activateDetails();
       updateConnection();

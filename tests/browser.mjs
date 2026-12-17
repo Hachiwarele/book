@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { books } from '../books.js';
 
 const require = createRequire(import.meta.url);
@@ -196,7 +197,53 @@ async function checkLaunches() {
   }
 }
 
+async function checkWebKitCache() {
+  // WPE's emulated offline mode can reject reload before the worker handles it.
+  // Stop serving the page and navigate normally to exercise the real cache path.
+  const root = new URL('../', import.meta.url);
+  const mime = {
+    html: 'text/html', js: 'text/javascript', css: 'text/css', webmanifest: 'application/manifest+json',
+    webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png',
+  };
+  const server = createServer(async (request, response) => {
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    const file = pathname === '/book/' ? 'index.html' : pathname.slice('/book/'.length);
+    if (!pathname.startsWith('/book/') || !/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.[a-z0-9]+$/.test(file)) {
+      response.writeHead(404).end();
+      return;
+    }
+    try {
+      const content = await readFile(new URL(file, root));
+      response.writeHead(200, { 'Content-Type': mime[file.split('.').at(-1)] || 'application/octet-stream' }).end(content);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  const ctx = await browser.newContext({ ...mobile, reducedMotion: 'reduce' });
+  try {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${server.address().port}/book/`;
+    const initial = await ctx.newPage();
+    await initial.goto(url, { waitUntil: 'domcontentloaded' });
+    await initial.waitForFunction(() => navigator.serviceWorker.controller);
+    await new Promise(resolve => server.close(resolve));
+    for (const page of [initial, await ctx.newPage()]) {
+      const response = await page.goto(url, { waitUntil: 'commit' });
+      assert.equal(response.status(), 200);
+      await page.locator('.spine').first().waitFor();
+      assert.equal(await page.locator('.spine').count(), books.length);
+      await selectBook(page, 'lammy', true);
+      await page.locator('.screen-thumb img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    }
+    console.log('PASS WebKit offline shelf and screenshots in an existing and a new tab after server shutdown');
+  } finally {
+    await ctx.close();
+    server.close();
+  }
+}
+
 async function checkOffline() {
+  if (engine === 'webkit') return checkWebKitCache();
   const ctx = await browser.newContext({ ...mobile, reducedMotion: 'reduce' });
   try {
     const page = await start(ctx);
@@ -228,7 +275,7 @@ async function checkSpacingAndMotion() {
       if (width !== 390 && width !== 1440) console.log(`PASS layout ${width}×${height}`, metrics);
 
       if (width === 390 || width === 1440) {
-        if (artifacts) await page.screenshot({ path: `${artifacts}/${width === 390 ? 'iphone' : 'desktop'}.png`, fullPage: true });
+        if (artifacts) await page.screenshot({ path: `${artifacts}/${width === 390 ? 'iphone' : 'desktop'}.png`, fullPage: true, caret: 'initial' });
         if (width === 390) {
           await spine(page, 'lammy').tap();
           await page.locator('.flight').waitFor();
@@ -252,7 +299,7 @@ async function checkSpacingAndMotion() {
         }
         await selectBook(page, 'lammy');
         await page.locator('.screen-thumb img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
-        if (artifacts) await page.screenshot({ path: `${artifacts}/${width === 390 ? 'iphone' : 'desktop'}-detail.png` });
+        if (artifacts) await page.screenshot({ path: `${artifacts}/${width === 390 ? 'iphone' : 'desktop'}-detail.png`, caret: 'initial' });
 
         await ctx.route(books[4].url, route => route.fulfill({ contentType: 'text/plain', body: 'launch fixture' }));
         if (width === 1440) {
@@ -284,12 +331,14 @@ async function checkSpacingAndMotion() {
 
 try {
   if (artifacts) await mkdir(artifacts, { recursive: true });
-  if (process.env.TEST_ONLY !== 'visual') {
+  if (process.env.TEST_ONLY === 'offline') {
+    await checkOffline();
+  } else if (process.env.TEST_ONLY !== 'visual') {
     await checkSurface();
     await checkLaunches();
     if (process.env.TEST_SKIP_OFFLINE !== '1') await checkOffline();
   }
-  if (process.env.TEST_ONLY !== 'functional') await checkSpacingAndMotion();
+  if (!['functional', 'offline'].includes(process.env.TEST_ONLY)) await checkSpacingAndMotion();
   assert.deepEqual(errors, []);
   console.log(`PASS ${engine}: no launcher console or script errors`);
 } finally {
