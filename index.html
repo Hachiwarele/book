@@ -39,11 +39,13 @@
         <input id="query" type="search" placeholder="タイトルや機能から探す" autocomplete="off" maxlength="120">
       </div>
     </header>
-    <section class="shelves" id="shelves" aria-label="本棚"></section>
-    <footer class="colophon">
-      <span id="footer-hint">背表紙を選ぶと、本を手に取れます。</span>
-      <button class="footer-button" id="footer-settings" aria-label="本棚の設定">本棚の設定</button>
-    </footer>
+    <div class="cabinet-body">
+      <section class="shelves" id="shelves" aria-label="本棚"></section>
+      <footer class="colophon">
+        <span id="footer-hint">背表紙を選ぶと、本を手に取れます。</span>
+        <button class="footer-button" id="footer-settings" aria-label="本棚の設定">本棚の設定</button>
+      </footer>
+    </div>
   </main>
   <dialog id="details" class="detail-dialog" aria-labelledby="detail-title"></dialog>
   <dialog id="settings" class="settings-dialog" aria-labelledby="settings-title"></dialog>

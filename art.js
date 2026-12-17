@@ -17,13 +17,15 @@ export function icon(name, cls = '') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 }
 
+const crescent = '<path fill="currentColor" stroke="none" d="M40 8a24 24 0 1 0 15 31C33 47 21 23 40 8Z"/>';
+
 const emblems = {
   album: '<rect x="12" y="14" width="40" height="34" rx="2"/><circle cx="25" cy="24" r="4" fill="currentColor"/><path d="m14 44 13-12 8 6 7-9 8 10v7H14z" fill="currentColor" fill-opacity=".52"/><path d="M18 53h28"/>',
   ledger: '<path d="M50 23c-5-7-15-9-23-7l-5-5-3 9c-5 3-9 8-9 15H5v8h10l4 8h7l2-5h13l3 5h7l2-11c3-1 5-5 5-9m-9-7 6-4 3 4"/><path d="M28 23h13"/><circle cx="19" cy="31" r="1.5" fill="currentColor"/><path d="M29 10c3-4 9-4 12 0"/>',
   cookbook: '<path d="M17 10v13c0 6 12 6 12 0V10m-6 0v42m18-23v23m0-23c-10 0-9-19 0-19s10 19 0 19Z"/><path d="M12 56h40" opacity=".5"/>',
   journal: '<path d="M16 37c-13-2-11-20 2-20 2-10 20-14 25 0 13-1 17 16 5 20v14H16zm0 8h32m-24-6v-8m8 8V28m8 11v-8"/>',
   lammy: '<path d="M32 22c-7-6-16-7-26-6v29c10-1 19 0 26 6 7-6 16-7 26-6V16c-10-1-19 0-26 6zm0 0v29M12 24c5 0 10 1 14 4m-14 3c5 0 10 1 14 4m-14 3c5 0 10 1 14 4m26-18c-5 0-10 1-14 4m14 3c-5 0-10 1-14 4m14 3c-5 0-10 1-14 4"/>',
-  midnight: '<path fill="currentColor" stroke="none" d="M40 8a24 24 0 1 0 15 31C33 47 21 23 40 8Z"/><path d="M50 11v13m-6-6h12M19 45v8m-4-4h8M11 14v6m-3-3h6"/>',
+  midnight: crescent + '<path d="M50 11v13m-6-6h12M19 45v8m-4-4h8M11 14v6m-3-3h6"/>',
   pantry: '<rect x="18" y="9" width="28" height="46" rx="4"/><path d="M18 25h28m-23-11v6m0 10v9m0 16v4m18-4v4"/><path d="M37 15v5m-2-2.5h4" opacity=".65"/>',
   gingham: '<path d="M23 13h18l9 13a22 22 0 1 1-36 0z" fill="currentColor" fill-opacity=".12"/><path d="M21 12h22v6H21zM12 36c14-4 25 10 40 0"/><path d="M31 25v8m-4-4h8m4 15v7m-3.5-3.5h7"/>',
   island: '<path d="M31 53c-3-17 1-31 12-43-4 12-4 23-2 34M33 29C26 11 14 9 7 15c10 0 17 7 24 19m4-9c6-12 16-13 23-8-8 2-13 6-21 15M10 51c7-7 16-7 22 0 7 7 15 7 22 0"/>',
@@ -60,12 +62,28 @@ const motifs = {
   field: '<path fill="#8b7658" d="M28 85c0-22 22-40 37-31 8 4 12 12 19 16l11 5-9 7c-3 8-13 15-30 15-15 0-24-4-28-12z"/><path fill="#c4a67f" d="M66 69c7 0 12 6 20 8l-8 12c-8 5-18 5-22 1 7-4 4-16 10-21z"/><circle cx="74" cy="77" r="2.3" fill="#4f382b"/><circle cx="92" cy="76" r="2.7" fill="#493629"/><path stroke="#ddc194" fill="none" d="m35 77 6-6m1 12 7-8m-1-10 7-7m2 13 5-7m-10 19 5-8m-15-7 3-6"/><path fill="#7c8051" d="M27 97c-14-2-18-12-15-16 8 3 13 8 15 16zm-2-2c-1-12 4-16 8-16 1 8-2 12-8 16zm56 3c11-10 18-11 22-8-4 7-11 9-22 8z"/>',
 };
 
-export function emblem(theme) {
-  return `<svg class="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${emblems[theme]}</svg>`;
+function drawEmblem(mark, className) {
+  return `<svg class="${className}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${mark}</svg>`;
 }
 
-export function motif(theme) {
-  return `<svg class="motif" viewBox="0 0 110 110" aria-hidden="true">${motifs[theme]}</svg>`;
+export function emblem(theme) {
+  return drawEmblem(emblems[theme], 'emblem');
+}
+
+export function motif(theme, className = 'motif') {
+  return `<svg class="${className}" viewBox="0 0 110 110" aria-hidden="true">${motifs[theme]}</svg>`;
+}
+
+const spineEmblems = {
+  album: emblems.album,
+  ledger: '<path d="M8 29h48M12 35h40" stroke-width="1.25"/>',
+  midnight: crescent,
+  gingham: emblems.gingham,
+};
+
+export function spineMotif(theme) {
+  const mark = spineEmblems[theme];
+  return mark ? drawEmblem(mark, 'spine-mark') : motif(theme, 'spine-mark');
 }
 
 export function bindingBorder() {

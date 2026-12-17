@@ -1,6 +1,6 @@
 import { books, categories } from './books.js';
-import { icon } from './art.js';
-import { binding, flyBook, motionEnabled, openBook, standingBook } from './motion.js';
+import { icon, spineMotif } from './art.js';
+import { flyBook, motionEnabled, openBook, standingBook } from './motion.js';
 import { loadPreferences, loadView, normalizeSearch, savePreferences, saveView } from './state.js';
 import { playPaper } from './sound.js';
 
@@ -81,7 +81,8 @@ function spineTitle(book) {
 function spineSlot(book, index, count) {
   return `<div class="book-slot theme-${book.theme}" data-slot="${book.id}">
     <button type="button" class="spine spine-art" data-book="${book.id}" aria-label="${book.title}" aria-haspopup="dialog" data-selected="${selected?.id === book.id}">
-      ${binding(book, spineTitle(book))}${preferences.favorites.includes(book.id) ? '<i class="bookmark" aria-hidden="true"></i>' : ''}
+      <span class="binding"><i class="binding-line" aria-hidden="true"></i>${spineTitle(book)}${spineMotif(book.theme)}</span>
+      ${preferences.favorites.includes(book.id) ? '<i class="bookmark" aria-hidden="true"></i>' : ''}
     </button>
     ${editing ? `<div class="reorder-tools">
       <button type="button" data-move="-1" aria-label="${book.title}を前へ" ${index === 0 ? 'disabled' : ''}>${icon('up')}</button>
@@ -195,7 +196,6 @@ function renderDetails(book) {
       <article class="detail-panel">
         <header class="detail-nav">
           ${toolButton('return-book', 'back', '本棚に戻る')}
-          <span class="section-caption">手に取った本</span>
           ${toolButton('favorite-book', 'bookmark', favorite ? 'お気に入りから外す' : 'お気に入りに登録')}
         </header>
         <div class="detail-hero">
@@ -210,9 +210,9 @@ function renderDetails(book) {
         </div>
         <div class="detail-lip" aria-hidden="true"></div>
         <section class="detail-preview">
-          <h3>アプリの中身</h3>
+          <h3>画面</h3>
           ${screenGallery(book)}
-          ${book.sampleScreens ? '<p class="screen-note">サンプルデータを使用した実際の画面</p>' : ''}
+          ${book.sampleScreens ? '<p class="screen-note">サンプルデータで撮影</p>' : ''}
         </section>
         <button id="launch-book" class="launch-button" type="button">${icon('book')} 本を開く</button>
         <p class="launch-hint" id="launch-hint" hidden></p>

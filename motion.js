@@ -9,7 +9,7 @@ export function motionEnabled(preferences) {
     CSS.supports('transform-style', 'preserve-3d');
 }
 
-export function binding(book, content = '') {
+function binding(book, content = '') {
   return `<span class="binding">${bindingBorder()}${emblem(book.theme)}${motif(book.theme)}${content}</span>`;
 }
 
