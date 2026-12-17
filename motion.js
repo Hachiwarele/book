@@ -30,13 +30,18 @@ export function standingBook(book) {
   return `<span class="standing-book theme-${book.theme}" aria-hidden="true">${back(book)}${face(book)}</span>`;
 }
 
-function geometry(element, rect) {
+function placeFlight(dialog, element, rect) {
   Object.assign(element.style, {
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
+    left: '0',
+    top: '0',
     width: `${rect.width}px`,
     height: `${rect.height}px`,
   });
+  dialog.append(element);
+  // The top layer can place its fixed origin inside a reserved scrollbar gutter.
+  const origin = element.getBoundingClientRect();
+  element.style.left = `${rect.left - origin.left}px`;
+  element.style.top = `${rect.top - origin.top}px`;
 }
 
 function transformBetween(source, target) {
@@ -58,12 +63,11 @@ export async function flyBook(dialog, book, { spine, cover, source }, returning,
   const movingSpine = document.createElement('div');
   movingSpine.className = `flight spine-art theme-${book.theme}`;
   movingSpine.setAttribute('aria-hidden', 'true');
-  geometry(movingSpine, source);
   const spineFace = document.createElement('span');
   spineFace.className = 'flight-spine';
   spineFace.append(...Array.from(spine.childNodes, node => node.cloneNode(true)));
   movingSpine.append(spineFace);
-  dialog.append(movingSpine);
+  placeFlight(dialog, movingSpine, source);
 
   // Animate the actual cover in its final layout, so its title never changes elements.
   const front = cover.querySelector('.standing-book');
@@ -115,7 +119,6 @@ export async function openBook(dialog, book, cover, signal) {
   flying.className = `flight theme-${book.theme}`;
   flying.setAttribute('aria-hidden', 'true');
   flying.style.transformOrigin = 'top left';
-  geometry(flying, target);
   const pageContent = `<span>${icon('book')}${book.title}</span>`;
   flying.innerHTML = `
     <div class="flight-body">
@@ -126,7 +129,7 @@ export async function openBook(dialog, book, cover, signal) {
       </div>
       <div class="hinge">${face(book)}<div class="cover-lining"></div></div>
     </div>`;
-  dialog.append(flying);
+  placeFlight(dialog, flying, target);
   cover.setAttribute('aria-busy', 'true');
   let veil;
   try {
