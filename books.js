@@ -4,7 +4,7 @@ export const books = [
   {
     id: 'image-deck', repo: 'gohan', title: 'Image Deck', spine: ['Image', 'Deck'], theme: 'album',
     category: '暮らし', description: '画像を条件で絞り込み、ランダムに1枚を引いたり、カタログで探したりできます。',
-    features: ['条件付き抽選', '画像カタログ'], screen: '条件付きランダム抽選', keywords: 'イメージデッキ しゃしん',
+    features: ['条件付き抽選', '画像カタログ'], screen: 'Image Deckの公開画面', notice: '公開版では現在、画像データのCSVを読み込めません。', keywords: 'イメージデッキ しゃしん',
     url: 'https://hachiwarele.github.io/gohan/',
   },
   {
@@ -16,19 +16,19 @@ export const books = [
   {
     id: 'dinner', repo: 'dinner-roulette', title: '夕飯ルーレット', spine: ['夕飯', 'ルーレット'], theme: 'cookbook',
     category: '暮らし', description: '「今夜なに食べる？」をダーツの抽選で決めるアプリです。主食やメニューの候補を編集できます。',
-    features: ['夕飯の抽選', '候補の編集', '夕飯ルーム'], screen: '夕飯ルーレットのホーム', keywords: 'ゆうはん ゆうめし 今夜なに食べる 食事',
+    features: ['夕飯の抽選', '候補の編集', '夕飯ルーム'], screen: '夕飯ルーレット', extraScreens: [['dinner-edit', '候補の編集']], keywords: 'ゆうはん ゆうめし 今夜なに食べる 食事',
     url: 'https://hachiwarele.github.io/dinner-roulette/',
   },
   {
     id: 'meal', repo: 'meal-partner', title: 'MEAL PARTNER', spine: ['MEAL', 'PARTNER'], theme: 'journal',
     category: '暮らし', description: '食べたものや体重を記録し、食事の履歴や栄養の目安を振り返れます。',
-    features: ['食事・写真の記録', '栄養の振り返り', '体重記録'], screen: '食事記録のホーム', keywords: 'ミールパートナー みーるぱーとなー',
+    features: ['食事・写真の記録', '栄養の振り返り', '体重記録'], screen: '今日の記録', extraScreens: [['meal-log', '食事の入力']], keywords: 'ミールパートナー みーるぱーとなー',
     url: 'https://hachiwarele.github.io/meal-partner/',
   },
   {
     id: 'lammy', repo: 'English', title: 'ラミィの単語帳', spine: ['ラミィの', '単語帳'], theme: 'lammy',
     category: '学び', description: '英語と日本語の4択クイズで単語を覚え、苦手な単語を復習できます。',
-    features: ['英単語の4択クイズ', '苦手な単語の復習', '単語帳'], screen: '単語帳のホーム', keywords: 'ラミー 単語 たんごちょう 英語 えいご english',
+    features: ['英単語の4択クイズ', '苦手な単語の復習', '単語帳'], screen: '学習ホーム', extraScreens: [['lammy-quiz', '4択クイズ'], ['lammy-dictionary', '単語帳']], keywords: 'ラミー 単語 たんごちょう 英語 えいご english',
     url: 'https://hachiwarele.github.io/English/',
   },
   {
@@ -40,7 +40,7 @@ export const books = [
   {
     id: 'fridge', repo: 'fridge-partner', title: 'FRIDGE PARTNER', spine: ['FRIDGE', 'PARTNER'], theme: 'pantry',
     category: '暮らし', description: '冷蔵庫にある食材から献立を探し、分量に応じた栄養の目安を確認できます。',
-    features: ['食材から献立を検索', '在庫管理', 'おつかいメモ'], screen: '冷蔵庫パートナーのホーム', keywords: '冷蔵庫パートナー れいぞうこ フリッジパートナー',
+    features: ['食材から献立を検索', '在庫管理', 'おつかいメモ'], screen: '献立の検索', extraScreens: [['fridge-stock', '冷蔵庫メモ']], keywords: '冷蔵庫パートナー れいぞうこ フリッジパートナー',
     url: 'https://hachiwarele.github.io/fridge-partner/',
   },
   {
@@ -52,7 +52,7 @@ export const books = [
   {
     id: 'island', repo: 'animal-friend', title: 'こもれび島', spine: ['こもれび島'], theme: 'island',
     category: '遊び', description: '島を散策しながら魚釣りや虫取りを楽しみ、集めた生きものを図鑑で眺められます。',
-    features: ['魚釣り・虫取り', '着せ替え', '生きもの図鑑'], screen: '島の散策画面', keywords: 'こもれびじま こもれびとう さかな',
+    features: ['魚釣り・虫取り', '着せ替え', '生きもの図鑑'], screen: '島での暮らし', extraScreens: [['island-settings', '島の設定']], keywords: 'こもれびじま こもれびとう さかな',
     url: 'https://hachiwarele.github.io/animal-friend/',
   },
   {

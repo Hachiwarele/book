@@ -35,16 +35,17 @@ export function loadPreferences() {
     favorites: knownIds(saved.favorites),
     recent: knownIds(saved.recent),
     sort: sorts.includes(saved.sort) ? saved.sort : 'custom',
+    category: categories.includes(saved.category) ? saved.category : 'all',
     motion: saved.motion !== false,
     sound: saved.sound === true,
   };
 }
 
-export function loadView() {
+export function loadView(defaultCategory) {
   const saved = read(viewKey, true);
   return {
     tab: ['all', 'favorites', 'recent'].includes(saved.tab) ? saved.tab : 'all',
-    category: categories.includes(saved.category) ? saved.category : 'all',
+    category: saved.category === 'all' || categories.includes(saved.category) ? saved.category : defaultCategory,
     query: typeof saved.query === 'string' ? saved.query.slice(0, 120) : '',
     search: saved.search === true,
   };

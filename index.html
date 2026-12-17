@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#251810">
   <meta name="description" content="10冊の本からお気に入りのアプリを開く、あなただけの本棚。">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,6 +13,11 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="modulepreload" href="./books.js">
+  <link rel="modulepreload" href="./art.js">
+  <link rel="modulepreload" href="./motion.js">
+  <link rel="modulepreload" href="./state.js">
+  <link rel="modulepreload" href="./sound.js">
   <title>My Library</title>
   <script type="module" src="./app.js"></script>
 </head>

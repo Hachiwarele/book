@@ -12,7 +12,7 @@ const details = $('details');
 const settings = $('settings');
 const preview = $('preview');
 const preferences = loadPreferences();
-const view = loadView();
+const view = loadView(preferences.category);
 let selected = null;
 let operation = null;
 let phase = 'shelf';
@@ -166,8 +166,26 @@ function showSettings() {
   settings.showModal();
 }
 
-function screenPath(book) {
-  return `./assets/screens/${book.id}.webp`;
+function screenshots(book) {
+  return [[book.id, book.screen], ...(book.extraScreens ?? [])];
+}
+
+function screenPath(name) {
+  return `./assets/screens/${name}.webp`;
+}
+
+function screenGallery(book) {
+  const images = screenshots(book);
+  return `<div class="screen-gallery" data-count="${images.length}">
+    ${images.map(([name, label], index) => `
+      <figure>
+        <button class="screen-thumb" data-screen="${index}" type="button" aria-label="${label}を拡大">
+          <img src="${screenPath(name)}" alt="" decoding="async">
+          <span>${icon('expand')}</span>
+        </button>
+        <figcaption>${label}</figcaption>
+      </figure>`).join('')}
+  </div>`;
 }
 
 function renderDetails(book) {
@@ -187,16 +205,14 @@ function renderDetails(book) {
             <h2 id="detail-title"${latin}>${book.title}</h2>
             <div class="detail-rule" aria-hidden="true"></div>
             <p>${book.description}</p>
+            ${book.notice ? `<p class="book-notice">${book.notice}</p>` : ''}
             <ul class="features" aria-label="主な機能">${book.features.map(feature => `<li>${feature}</li>`).join('')}</ul>
           </div>
         </div>
         <div class="detail-lip" aria-hidden="true"></div>
         <section class="detail-preview">
           <h3>アプリの中身</h3>
-          <button class="screen-thumb" id="view-screen" type="button" aria-label="実画面を拡大">
-            <img src="${screenPath(book)}" alt="${book.screen}" width="414" height="800" decoding="async">
-            <span>${icon('expand')}</span>
-          </button>
+          ${screenGallery(book)}
         </section>
         <button id="launch-book" class="launch-button" type="button">${icon('book')} 本を開く</button>
         <p class="launch-hint" id="launch-hint" hidden></p>
@@ -298,6 +314,7 @@ function requestReturn() {
 function syncDetails() {
   const book = currentBook();
   if (book) {
+    if (history.state?.returnPending) history.replaceState({ libraryBook: true }, '');
     if (phase === 'returning' && selected?.id === book.id) {
       cancelOperation();
       activateDetails();
@@ -319,12 +336,13 @@ function setRecent(book) {
 function updateConnection() {
   if (!details.open && !$('launch-book')) return;
   $('launch-book').disabled = !navigator.onLine;
+  $('cover').setAttribute('aria-disabled', String(!navigator.onLine));
   $('launch-hint').hidden = navigator.onLine;
   $('launch-hint').textContent = 'アプリを開くにはインターネット接続が必要です。';
 }
 
 async function launchSelected() {
-  if (phase !== 'detail' || !selected || !navigator.onLine) return;
+  if (phase !== 'detail' || !selected || !navigator.onLine || history.state?.returnPending) return;
   const book = selected;
   phase = 'opening';
   const task = operation = new AbortController();
@@ -350,10 +368,11 @@ async function launchSelected() {
   }
 }
 
-function showScreenshot(book) {
+function showScreenshot(book, index) {
+  const [name, label] = screenshots(book)[index];
   preview.innerHTML = `
     <header class="modal-heading"><h2 id="preview-title">${book.title}</h2>${toolButton('close-preview', 'close', '実画面を閉じる')}</header>
-    <figure><img src="${screenPath(book)}" alt="${book.screen}"><figcaption>${book.screen}</figcaption></figure>`;
+    <figure><img src="${screenPath(name)}" alt="${label}"><figcaption>${label}</figcaption></figure>`;
   preview.showModal();
 }
 
@@ -498,7 +517,7 @@ window.addEventListener('touchmove', event => {
 details.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) {
-    if (event.target.classList.contains('detail-scroller')) requestReturn();
+    if (phase === 'detail' && event.target.classList.contains('detail-scroller')) requestReturn();
     return;
   }
   if (button.id === 'return-book') {
@@ -507,7 +526,7 @@ details.addEventListener('click', event => {
   }
   if (phase !== 'detail') return;
   if (button.id === 'cover' || button.id === 'launch-book') void launchSelected();
-  if (button.id === 'view-screen') showScreenshot(selected);
+  if (button.dataset.screen !== undefined) showScreenshot(selected, Number(button.dataset.screen));
   if (button.id === 'favorite-book') {
     const id = selected.id;
     const favorite = !preferences.favorites.includes(id);
@@ -526,7 +545,7 @@ details.addEventListener('cancel', event => {
 });
 
 settings.addEventListener('change', ({ target }) => {
-  if (target.id === 'category') view.category = target.value;
+  if (target.id === 'category') preferences.category = view.category = target.value;
   if (target.id === 'sort') preferences.sort = target.value;
   if (target.id === 'motion') preferences.motion = target.checked;
   if (target.id === 'sound') {
@@ -540,7 +559,7 @@ settings.addEventListener('click', event => {
   if (event.target === settings || event.target.closest('#close-settings')) settings.close();
   if (!event.target.closest('#edit-order')) return;
   view.tab = 'all';
-  view.category = 'all';
+  preferences.category = view.category = 'all';
   view.query = '';
   view.search = false;
   preferences.sort = 'custom';

@@ -4,7 +4,9 @@ const ease = 'cubic-bezier(.2,.7,.25,1)';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function motionEnabled(preferences) {
-  return preferences.motion && !reducedMotion.matches && typeof Element.prototype.animate === 'function';
+  return preferences.motion && !reducedMotion.matches &&
+    typeof Element.prototype.animate === 'function' &&
+    CSS.supports('transform-style', 'preserve-3d');
 }
 
 export function binding(book, content = '') {
