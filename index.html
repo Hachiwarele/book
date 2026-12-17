@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#251810">
+  <meta name="description" content="10冊の本からお気に入りのアプリを開く、あなただけの本棚。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>My Library</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="cabinet" id="library">
+    <header class="masthead">
+      <div class="masthead-art" aria-hidden="true"></div>
+      <div class="masthead-tools" id="tools"></div>
+      <div class="identity">
+        <span class="library-mark" id="library-mark" aria-hidden="true"></span>
+        <h1>My Library</h1>
+        <div class="flourish" aria-hidden="true"><i></i></div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="本棚の表示"></nav>
+      <div id="search-panel" class="search-panel" hidden>
+        <label class="visually-hidden" for="query">本棚を検索</label>
+        <input id="query" type="search" placeholder="タイトルや機能から探す" autocomplete="off" maxlength="120">
+      </div>
+    </header>
+    <section class="shelves" id="shelves" aria-label="本棚"></section>
+    <footer class="colophon">
+      <span id="footer-hint">背表紙を選ぶと、本を手に取れます。</span>
+      <button class="footer-button" id="footer-settings" aria-label="本棚の設定">本棚の設定</button>
+    </footer>
+  </main>
+  <dialog id="details" class="detail-dialog" aria-labelledby="detail-title"></dialog>
+  <dialog id="settings" class="settings-dialog" aria-labelledby="settings-title"></dialog>
+  <dialog id="preview" class="preview-dialog" aria-labelledby="preview-title"></dialog>
+  <div id="announcement" role="status" aria-live="polite" class="visually-hidden"></div>
+</body>
+</html>
