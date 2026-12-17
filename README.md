@@ -16,6 +16,8 @@
 
 ## 装丁
 
+背表紙は10冊とも同じ幅・高さで、枠、書名、図柄の位置をそろえています。
+
 | アプリ | デザイン |
 | --- | --- |
 | Image Deck | 生成りの写真アルバム。写真枠と押し花 |
@@ -56,5 +58,5 @@ Service Worker は本棚のスコープと静的ファイルだけをキャッ�
 
 - 木目、布、革、植物、装丁モチーフ、アイコン、音は My Library 用に制作。テクスチャの生成元は [scripts/make-textures.py](scripts/make-textures.py)。
 - Cormorant Garamond と Noto Serif JP は SIL Open Font License 1.1。読み込み量を抑えるため、WOFF2 のサブセットを同梱。[ライセンス原文](assets/licenses/)
-- 紹介画像は、各アプリの実際の公開画面をクリーンなブラウザで撮影したもの。ちいかわ ガチャ手帳とぽこ図鑑は商品画像やキャラクター画像を含まない画面の範囲を掲載。ガチャ手帳の画面内の Material Symbols は Apache License 2.0。[ライセンス原文](assets/licenses/Material-Symbols.txt)
+- 紹介画像は、各アプリの実際の画面をクリーンなブラウザで撮影したもの。「ふたりのお金管理」と「ちいかわ ガチャ手帳」はアプリ本体を隔離した環境で開き、サンプルデータで収支・取引履歴や所持リスト・種類ごとの記録を撮影。ガチャ手帳には内蔵サンプルのカプセル画像を使用し、ぽこ図鑑はキャラクター画像を含まない検索画面を掲載。ガチャ手帳の画面内の Material Symbols は Apache License 2.0。[ライセンス原文](assets/licenses/Material-Symbols.txt)
 - 収録先と参照したリビジョンは [PROGRESS.md](PROGRESS.md) を参照してください。

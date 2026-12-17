@@ -262,22 +262,54 @@ async function checkOffline() {
   }
 }
 
+async function checkSpineHandoff(page, id) {
+  const coverTitle = page.locator('#cover .cover-title');
+  const { before, after } = await spine(page, id).evaluate(button => {
+    function textBounds(title) {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return [x, y, width, height];
+    }
+    const before = textBounds(button.querySelector('.spine-title'));
+    button.click();
+    const flight = document.querySelector('.flight');
+    for (const animation of flight.getAnimations({ subtree: true })) animation.currentTime = 0;
+    const after = textBounds(flight.querySelector('.spine-title'));
+    return { before, after };
+  });
+  assert(before.every((value, index) => Math.abs(value - after[index]) <= .25), `${id}: ${JSON.stringify([before, after])}`);
+  const title = await coverTitle.elementHandle();
+  await settled(page);
+  assert.equal(await coverTitle.evaluate((current, original) => current === original, title), true);
+  await title.dispose();
+  await returnBook(page);
+}
+
 async function checkSpacingAndMotion() {
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, ...width < 600 && { isMobile: true, hasTouch: true } });
     try {
       const page = await start(ctx);
       const metrics = await page.evaluate(() => {
-        const sizes = [...document.querySelectorAll('.spine')].map(book => Math.round(book.getBoundingClientRect().width));
-        return { screen: innerWidth, scroll: document.documentElement.scrollWidth, minTapWidth: Math.min(...sizes) };
+        const bounds = [...document.querySelectorAll('.spine')].map(book => book.getBoundingClientRect());
+        return {
+          screen: document.documentElement.clientWidth,
+          scroll: document.documentElement.scrollWidth,
+          minTapWidth: Math.floor(Math.min(...bounds.map(book => book.width))),
+          sizes: [...new Set(bounds.map(book => `${book.width}×${book.height}`))],
+        };
       });
-      assert.equal(metrics.screen, metrics.scroll);
+      assert(metrics.scroll <= metrics.screen, `horizontal overflow at ${width}px`);
       assert(metrics.minTapWidth >= 44);
+      assert.equal(metrics.sizes.length, 1, `spines at ${width}px should share one size`);
       if (width !== 390 && width !== 1440) console.log(`PASS layout ${width}×${height}`, metrics);
 
       if (width === 390 || width === 1440) {
         if (artifacts) await page.screenshot({ path: `${artifacts}/${width === 390 ? 'iphone' : 'desktop'}.png`, fullPage: true, caret: 'initial' });
+        await checkSpineHandoff(page, width === 390 ? 'lammy' : 'fridge');
         if (width === 390) {
+          await checkSpineHandoff(page, 'gacha');
           await spine(page, 'lammy').tap();
           await page.locator('.flight').waitFor();
           await page.locator('#return-book').click();

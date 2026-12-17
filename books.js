@@ -10,7 +10,7 @@ export const books = [
   {
     id: 'money', repo: '-', title: 'ふたりのお金管理', spine: ['ふたりの', 'お金管理'], theme: 'ledger',
     category: '暮らし', description: 'ふたりの貸し借りを共有スペースにまとめ、立て替えたお金や返済の履歴を確認できます。',
-    features: ['共有スペース', '取引と返済の記録', '収支・履歴'], screen: '共有スペースの入口', keywords: 'ふたりのおかねかんり せいさん 会計',
+    features: ['共有スペース', '取引と返済の記録', '収支・履歴'], screen: '収支と取引登録', extraScreens: [['money-history', '取引履歴']], sampleScreens: true, keywords: 'ふたりのおかねかんり せいさん 会計',
     url: 'https://hachiwarele.github.io/-/',
   },
   {
@@ -44,9 +44,9 @@ export const books = [
     url: 'https://hachiwarele.github.io/fridge-partner/',
   },
   {
-    id: 'gacha', repo: 'Chiikawa', title: 'ちいかわ ガチャ手帳', spine: ['ちいかわ', 'ガチャ手帳'], theme: 'gingham',
+    id: 'gacha', repo: 'Chiikawa', title: 'ちいかわ ガチャ手帳', spine: ['ちいかわ', 'ガチャ', '手帳'], theme: 'gingham',
     category: '収集', description: 'ガチャの商品や種類を探し、持っているものや欲しいものを手帳に記録できます。',
-    features: ['ガチャ一覧', '所持・欲しいものの記録', 'リクエスト'], screen: '所持リストの画面', keywords: 'ちいかわがちゃてちょう がちゃ コレクション',
+    features: ['ガチャ一覧', '所持・欲しいものの記録', 'リクエスト'], screen: '所持リスト', extraScreens: [['gacha-variants', '種類ごとの記録']], sampleScreens: true, keywords: 'ちいかわがちゃてちょう がちゃ コレクション',
     url: 'https://hachiwarele.github.io/Chiikawa/',
   },
   {

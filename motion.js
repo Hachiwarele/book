@@ -51,53 +51,65 @@ function animate(element, keyframes, options, signal) {
   return animation.finished.finally(() => signal.removeEventListener('abort', stop));
 }
 
-export async function flyBook(dialog, book, spine, cover, returning, signal) {
-  const source = spine.getBoundingClientRect();
+export async function flyBook(dialog, book, { spine, cover, source }, returning, signal) {
   const target = cover.getBoundingClientRect();
   if (!source.width || !target.width) return;
 
-  const flying = document.createElement('div');
-  flying.className = `flight theme-${book.theme}`;
-  flying.setAttribute('aria-hidden', 'true');
-  flying.style.transformOrigin = 'top left';
-  geometry(flying, target);
-  flying.innerHTML = [
-    `<span class="flight-body">${back(book)}${face(book)}</span>`,
-    `<span class="flight-spine">${spine.innerHTML}</span>`,
-  ].join('');
-  dialog.append(flying);
-  cover.setAttribute('aria-busy', 'true');
+  const movingSpine = document.createElement('div');
+  movingSpine.className = `flight spine-art theme-${book.theme}`;
+  movingSpine.setAttribute('aria-hidden', 'true');
+  geometry(movingSpine, source);
+  const spineFace = document.createElement('span');
+  spineFace.className = 'flight-spine';
+  spineFace.append(...Array.from(spine.childNodes, node => node.cloneNode(true)));
+  movingSpine.append(spineFace);
+  dialog.append(movingSpine);
+
+  // Animate the actual cover in its final layout, so its title never changes elements.
+  const front = cover.querySelector('.standing-book');
   const direction = returning ? 'reverse' : 'normal';
   const duration = returning ? 395 : 490;
+  const dx = target.left + target.width / 2 - source.left - source.width / 2;
+  const dy = target.top + target.height / 2 - source.top - source.height / 2;
+  const coverScale = Math.min(1, source.height / target.height);
   try {
     await Promise.all([
-      animate(flying, [
-        { transform: transformBetween(source, target) },
-        { transform: 'translate(0,0) scale(1)', offset: 1 },
+      animate(movingSpine, [
+        { transform: 'none' },
+        { transform: `translate(${dx}px,${dy}px)` },
       ], { duration, direction }, signal),
-      animate(flying.querySelector('.flight-spine'), [
-        { opacity: 1, transform: 'rotateY(0deg)' },
-        { opacity: 1, transform: 'rotateY(-18deg)', offset: .26 },
-        { opacity: 0, transform: 'rotateY(-80deg)', offset: .66 },
+      animate(spineFace, [
+        { opacity: 1, transform: 'none' },
+        { opacity: 1, transform: 'rotateY(-13deg)', offset: .22 },
+        { opacity: 0, transform: 'rotateY(-82deg)', offset: .56 },
         { opacity: 0, transform: 'rotateY(-90deg)' },
       ], { duration, direction, easing: 'linear' }, signal),
-      animate(flying.querySelector('.flight-body'), [
-        { opacity: 0, transform: 'rotateY(83deg)' },
-        { opacity: 0, transform: 'rotateY(73deg)', offset: .18 },
-        { opacity: 1, transform: 'rotateY(25deg)', offset: .55 },
-        { opacity: 1, transform: 'rotateY(-6deg)' },
-      ], { duration, direction }, signal),
+      animate(cover, [
+        { transform: `translate(${-dx}px,${-dy}px)` },
+        { transform: 'none' },
+      ], { duration, direction, fill: 'backwards' }, signal),
+      animate(cover, [
+        { opacity: 0 },
+        { opacity: 0, offset: .19 },
+        { opacity: 1, offset: .58 },
+        { opacity: 1 },
+      ], { duration, direction, fill: 'backwards', easing: 'linear' }, signal),
+      animate(front, [
+        { transform: `rotateY(84deg) scale(${coverScale})` },
+        { transform: `rotateY(79deg) scale(${coverScale})`, offset: .19 },
+        { transform: 'rotateY(34deg) scale(1)', offset: .58 },
+        { transform: 'rotateY(-6deg)' },
+      ], { duration, direction, fill: 'backwards', easing: 'linear' }, signal),
     ]);
   } finally {
-    flying.remove();
-    cover.removeAttribute('aria-busy');
+    movingSpine.remove();
   }
 }
 
 export async function openBook(dialog, book, cover, signal) {
   const source = cover.getBoundingClientRect();
-  const width = Math.min(innerWidth * .44, 238);
-  const height = Math.min(width / .69, innerHeight * .56);
+  const width = Math.min(innerWidth * .44, 238, innerHeight * .56 * .69);
+  const height = width / .69;
   const target = { width, height, left: innerWidth * .5, top: (innerHeight - height) * .47 };
   const flying = document.createElement('div');
   flying.className = `flight theme-${book.theme}`;

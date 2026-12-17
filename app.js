@@ -75,13 +75,12 @@ function visibleBooks() {
 }
 
 function spineTitle(book) {
-  const vertical = !/^[A-Za-z]/.test(book.title);
-  return `<span class="spine-title${vertical ? ' spine-title--vertical' : ''}">${book.spine.map(line => `<span>${line}</span>`).join('')}</span>`;
+  return `<span class="spine-title">${book.spine.map(line => `<span>${line}</span>`).join('')}</span>`;
 }
 
 function spineSlot(book, index, count) {
   return `<div class="book-slot theme-${book.theme}" data-slot="${book.id}">
-    <button type="button" class="spine" data-book="${book.id}" aria-label="${book.title}" aria-haspopup="dialog" data-selected="${selected?.id === book.id}">
+    <button type="button" class="spine spine-art" data-book="${book.id}" aria-label="${book.title}" aria-haspopup="dialog" data-selected="${selected?.id === book.id}">
       ${binding(book, spineTitle(book))}${preferences.favorites.includes(book.id) ? '<i class="bookmark" aria-hidden="true"></i>' : ''}
     </button>
     ${editing ? `<div class="reorder-tools">
@@ -213,6 +212,7 @@ function renderDetails(book) {
         <section class="detail-preview">
           <h3>アプリの中身</h3>
           ${screenGallery(book)}
+          ${book.sampleScreens ? '<p class="screen-note">サンプルデータを使用した実際の画面</p>' : ''}
         </section>
         <button id="launch-book" class="launch-button" type="button">${icon('book')} 本を開く</button>
         <p class="launch-hint" id="launch-hint" hidden></p>
@@ -244,9 +244,11 @@ function activateDetails() {
 async function showBook(book, animate = false) {
   if (selected?.id === book.id && details.open) return;
   cancelOperation();
+  if (preview.open) preview.close();
   if (selected) spineFor(selected)?.setAttribute('data-selected', 'false');
   selected = book;
   const spine = spineFor(book);
+  const source = spine?.getBoundingClientRect();
   spine?.setAttribute('data-selected', 'true');
   renderDetails(book);
   if (!details.open) details.showModal();
@@ -258,7 +260,7 @@ async function showBook(book, animate = false) {
   phase = 'taking';
   details.querySelector('.detail-panel').classList.add('is-shifting');
   try {
-    await flyBook(details, book, spine, $('cover'), false, task.signal);
+    await flyBook(details, book, { spine, cover: $('cover'), source }, false, task.signal);
   } catch {
     // The cover remains available if the animation is interrupted.
   } finally {
@@ -281,7 +283,7 @@ async function hideBook(animate = true) {
   details.querySelector('.paper-screen')?.remove();
   try {
     if (animate && spine && motionEnabled(preferences)) {
-      await flyBook(details, book, spine, $('cover'), true, task.signal);
+      await flyBook(details, book, { spine, cover: $('cover'), source: spine.getBoundingClientRect() }, true, task.signal);
     }
   } catch {
     // A new navigation may select another book.
@@ -401,7 +403,7 @@ function lift(event) {
   const { source } = pointer;
   const rect = source.getBoundingClientRect();
   const proxy = document.createElement('div');
-  proxy.className = `drag-proxy ${source.closest('.book-slot').className.replace('book-slot ', '')}`;
+  proxy.className = `drag-proxy spine-art ${source.closest('.book-slot').className.replace('book-slot ', '')}`;
   proxy.setAttribute('aria-hidden', 'true');
   proxy.style.setProperty('--proxy-width', `${rect.width}px`);
   proxy.style.setProperty('--proxy-height', `${rect.height}px`);
