@@ -7,9 +7,12 @@ const shell = new URL('./index.html', scope).href;
 const assets = new Set(self.LIBRARY_FILES.map(file => new URL(file, scope).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
-    [...assets].map(url => new Request(url, { cache: 'reload', credentials: 'same-origin' }))
-  )));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll([...assets].map(url => new Request(url, { cache: 'reload', credentials: 'same-origin' })));
+    // Activate only after the entire new version is available offline.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {

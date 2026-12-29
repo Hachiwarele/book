@@ -52,7 +52,7 @@ npm test
 
 `npm test` はプレビューを起動した状態で実行します。既定の起動テストは Playwright の応答で遷移を再現します。`TEST_LIVE=1 npm test` は実際の起動先で確認し、`TEST_URL=https://hachiwarele.github.io/book/` で公開版を指定できます。WebKit は `npx playwright install webkit` の後に `TEST_ENGINE=webkit` を指定します。GitHub Pages は `main` のルートを配信元にしています。
 
-Service Worker は本棚のスコープと静的ファイルだけをキャッシュします。更新版は現在利用中の本棚のタブを閉じたあとに適用されます。
+Service Worker は本棚のスコープと静的ファイルだけをキャッシュします。更新版は全素材のダウンロード完了後に適用されます。iPhoneのホーム画面に追加済みのアイコンは、OS側に古い画像が残る場合があります。Safariで最新ページを開いて追加し直す前に、既存の設定やお気に入りが保持されていることを確認してください。
 
 ## 素材とライセンス
 

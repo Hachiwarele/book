@@ -593,5 +593,21 @@ applyView();
 syncDetails();
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const controlled = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  // A newly installed worker takes over only when its complete cache is ready.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (controlled && !reloading && phase !== 'opening') {
+      reloading = true;
+      location.reload();
+    }
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then(registration => {
+      const check = () => registration.update().catch(() => {});
+      check();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check();
+      });
+    }).catch(() => {});
 }

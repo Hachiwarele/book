@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const frontEnd = ['index.html', 'app.js', 'art.js', 'books.js', 'motion.js', 'sound.js', 'state.js', 'styles.css', 'manifest.webmanifest'];
+const frontEnd = ['apple-touch-icon.png', 'index.html', 'app.js', 'art.js', 'books.js', 'motion.js', 'sound.js', 'state.js', 'styles.css', 'manifest.webmanifest'];
 const assets = await readdir(path.join(root, 'assets'), { recursive: true, withFileTypes: true });
 const files = frontEnd.concat(assets
   .filter(entry => entry.isFile() && /\.(png|webp|svg|woff2)$/.test(entry.name))
