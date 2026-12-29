@@ -458,3 +458,22 @@ dialog::backdrop{background:#140d0acc}
   .shelf-bay{--book-height:clamp(175px,25svh,222px);padding-top:clamp(24px,4.25svh,39px);min-height:0}
   .cover-button{max-width:211px}
 }
+
+/* Bindings take their colors and bookplates from the installed app artwork. */
+.theme-ledger{--cloth:#634879;--ink:#fff;--foil:#d7ab68;--letter-shadow:#362141;--texture:var(--leather)}
+.theme-journal{--cloth:#09543d;--ink:#fff;--foil:#b8d4a2;--letter-shadow:#033827}
+.theme-pantry{--cloth:#124f40;--ink:#fff;--foil:#cbd6a3;--letter-shadow:#072c22}
+.theme-lammy{--cloth:#aa91c8;--ink:#281b3c;--foil:#6a4d8d;--letter-shadow:#ffffff70}
+.theme-gingham{--cloth:#adc5d5;--ink:#203c53;--foil:#876a45;--ground:linear-gradient(0deg,#e0eaf2,transparent 60%);--letter-shadow:#fff8}
+.theme-island{--cloth:#28764e;--ink:#fff;--foil:#c8d99e;--ground:linear-gradient(145deg,#328ea3,transparent 68%);--letter-shadow:#164b37}
+.theme-field{--cloth:#c4c887;--ink:#283d27;--foil:#766943;--letter-shadow:#fff8}
+.theme-midnight{--cloth:#18293f;--ink:#fff;--foil:#d5b76d;--letter-shadow:#0e1829}
+.binding--app .spine-title{inset:13% 6% 43%}
+.app-bookplate{position:absolute;display:block;z-index:3;aspect-ratio:1;overflow:hidden;border:1px solid var(--foil);border-radius:12%;background:var(--cloth);box-shadow:0 1px 3px #100a0866,inset 0 0 0 1px #fff3;pointer-events:none}
+.app-bookplate img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.spine-bookplate{width:76%;max-width:90px;left:50%;bottom:12%;transform:translateX(-50%)}
+.shelves[data-reordering="true"] .spine-bookplate{bottom:15%}
+.cover-face .cover-bookplate{width:64%;top:13%;left:18%}
+.cover-face .binding--app .cover-title{inset:64% 9% auto}
+.cover-back .cover-bookplate{width:48%;top:33%;left:26%}
+.theme-gingham .binding--app::before{background-image:var(--linen);background-size:80px 80px;opacity:.32}

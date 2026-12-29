@@ -96,6 +96,8 @@ async function checkSurface() {
   assert.equal(await page.locator('.shelf-set').count(), 2);
   assert.deepEqual(await titles(page), books.map(book => book.id));
   assert.equal(await page.locator('.books').first().locator('.spine').count(), 5);
+  assert.equal(await page.locator('.spine-bookplate img').count(), books.filter(book => book.appIcon).length);
+  await page.locator('.spine-bookplate img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
   for (const book of books) {
     await selectBook(page, book.id, true);
     assert.equal(await page.locator('#detail-title').innerText(), book.title);

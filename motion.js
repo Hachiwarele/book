@@ -1,4 +1,4 @@
-import { bindingBorder, emblem, icon, motif } from './art.js';
+import { bindingBorder, emblem, icon, motif, appBadge } from './art.js';
 
 const ease = 'cubic-bezier(.2,.7,.25,1)';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,7 +10,7 @@ export function motionEnabled(preferences) {
 }
 
 function binding(book, content = '') {
-  return `<span class="binding">${bindingBorder()}${emblem(book.theme)}${motif(book.theme)}${content}</span>`;
+  return `<span class="binding${book.appIcon ? ' binding--app' : ''}">${bindingBorder()}${book.appIcon ? appBadge(book, 'cover-bookplate') : emblem(book.theme) + motif(book.theme)}${content}</span>`;
 }
 
 export function coverTitle(book) {

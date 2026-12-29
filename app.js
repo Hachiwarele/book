@@ -1,5 +1,5 @@
 import { books, categories } from './books.js';
-import { icon, spineMotif } from './art.js';
+import { icon, spineMotif, appBadge } from './art.js';
 import { flyBook, motionEnabled, openBook, standingBook } from './motion.js';
 import { loadPreferences, loadView, normalizeSearch, savePreferences, saveView } from './state.js';
 import { playPaper } from './sound.js';
@@ -81,7 +81,7 @@ function spineTitle(book) {
 function spineSlot(book, index, count) {
   return `<div class="book-slot theme-${book.theme}" data-slot="${book.id}">
     <button type="button" class="spine spine-art" data-book="${book.id}" aria-label="${book.title}" aria-haspopup="dialog" data-selected="${selected?.id === book.id}">
-      <span class="binding"><i class="binding-line" aria-hidden="true"></i>${spineTitle(book)}${spineMotif(book.theme)}</span>
+      <span class="binding${book.appIcon ? ' binding--app' : ''}"><i class="binding-line" aria-hidden="true"></i>${spineTitle(book)}${appBadge(book, 'spine-bookplate') || spineMotif(book.theme)}</span>
       ${preferences.favorites.includes(book.id) ? '<i class="bookmark" aria-hidden="true"></i>' : ''}
     </button>
     ${editing ? `<div class="reorder-tools">

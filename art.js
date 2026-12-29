@@ -90,3 +90,8 @@ export function bindingBorder() {
   const curl = '<path d="M3 19V5c0-1 1-2 2-2h14M6 13c-1-6 7-7 8-2 1 6-8 8-9 3m6-8c6-1 8 3 7 6m-5 6c-2 1-5 1-7-1M13 6c1 5 5 8 10 8M6 13c5 1 8 5 8 10"/>';
   return `<i class="binding-line" aria-hidden="true"></i><span class="binding-ornaments" aria-hidden="true">${[0,1,2,3].map(n => `<svg class="corner corner-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".9">${curl}</svg>`).join('')}</span>`;
 }
+
+// Local copies of the actual app artwork, framed like a bookplate.
+export function appBadge(book, className = '') {
+  return book.appIcon ? `<span class="app-bookplate ${className}" aria-hidden="true"><img src="./assets/app-icons/${book.id}.webp" alt="" width="180" height="180" draggable="false"></span>` : '';
+}
